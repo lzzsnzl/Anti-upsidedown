@@ -1,0 +1,26 @@
+local cloneref = cloneref or clonereference or function(obj) return obj end
+local ReplicatedStorage = cloneref(game:GetService("ReplicatedStorage"))
+local Modules = ReplicatedStorage:FindFirstChild("Modules") or ReplicatedStorage:WaitForChild("Modules", 10)
+local ok, StatusEffects = pcall(function()
+return Modules.Schematics.StatusEffects
+end)
+if not ok or not StatusEffects then return end
+local function findEffectModule(name)
+local direct = StatusEffects:FindFirstChild(name)
+if direct then return direct end
+for _, folderName in ipairs({"KillerExclusive", "SurvivorExclusive", "EventExclusive"}) do
+local folder = StatusEffects:FindFirstChild(folderName)
+local target = folder and folder:FindFirstChild(name)
+if target then return target end
+end
+end
+local effectModule = findEffectModule("Upsidedown")
+if not effectModule then return end
+local reqOk, moduleTable = pcall(require, effectModule)
+if not reqOk or type(moduleTable) ~= "table" then return end
+local noop = function() end
+for key, value in pairs(moduleTable) do
+if type(value) == "function" then
+moduleTable[key] = noop
+end
+end
